@@ -116,3 +116,19 @@ def test_process_results_wrong_answer_scores_zero(response):
     assert process_results(_doc("... $\\boxed{42}$"), [response]) == {
         "exact_match": 0
     }
+
+
+def test_extract_answer_inline_after_display_uses_inline():
+    result = _extract_answer("First \\[ 1 \\] and finally $2$")
+    assert result == "2"
+
+
+def test_extract_answer_display_after_inline_uses_display():
+    result = _extract_answer("First $1$ and finally \\[ 2 \\]")
+    assert result == "2"
+
+
+def test_process_results_inline_after_display_correct():
+    assert process_results(_doc("... $\\boxed{2}$"), ["First \\[ 1 \\] and finally $2$"]) == {
+        "exact_match": 1
+    }

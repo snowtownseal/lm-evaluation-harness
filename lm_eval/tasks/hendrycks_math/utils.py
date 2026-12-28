@@ -26,12 +26,17 @@ def _extract_answer(prediction: str) -> str:
     and last ``$``, or the full string when there is no ``$`` pair.
     """
     display = re.findall(r"\\\[(.*?)\\\]", prediction, flags=re.DOTALL)
-    if display:
-        return display[-1].strip()
-
     indices = [pos for pos, char in enumerate(prediction) if char == "$"]
+
+    # Prefer display only when it starts after the last inline delimiter;
+    # otherwise preserve the original inline extraction behavior.
+    if display and (len(indices) <= 1 or prediction.rfind("\\[") > indices[-1]):
+        return display[-1].strip()
     if len(indices) >= 2:
         return prediction[indices[0] + 1 : indices[-1]]
+
+    if display:
+        return display[-1].strip()
 
     return prediction
 
